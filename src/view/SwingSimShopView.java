@@ -5,52 +5,49 @@ import model.SimSale;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.table.AbstractTableModel;
 import java.awt.*;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 
 public class SwingSimShopView extends JFrame implements SimShopView {
 
     private static final String ALL = "Все";
-    private static final String[] TARIFFS = {"Безлим", "Смарт", "Мини", "Максимум"};
+    private static final String[] TARIFFS = {"Старт", "Оптимум", "Безлим", "Премиум"};
     private static final String[] PERIODS = {"День", "Неделя", "Месяц", "Год"};
 
     // ----- форма -----
     private final JTextField fullNameField = new JTextField();
-    private final JTextField seriesField   = new JTextField();
-    private final JTextField numberField   = new JTextField();
-    private final JTextField codeField     = new JTextField();
-    private final JTextField phoneField    = new JTextField();
+    private final JTextField seriesField = new JTextField();
+    private final JTextField numberField = new JTextField();
+    private final JTextField codeField = new JTextField();
+    private final JTextField phoneField = new JTextField(20);
+    private final JTextField dateField = new JTextField();
     private final JComboBox<String> formTariffCombo = new JComboBox<>(TARIFFS);
 
     // ----- фильтр -----
     private final JComboBox<String> filterTariffCombo = new JComboBox<>();
-    private final JTextField filterNameField = new JTextField();
+    private final JTextField filterNameField = new JTextField(20);
 
     // ----- статистика -----
     private final JComboBox<String> statPeriodCombo = new JComboBox<>(PERIODS);
     private final JComboBox<String> statTariffCombo = new JComboBox<>();
-    private final JLabel periodCountValue   = new JLabel("0");
+    private final JLabel periodCountValue = new JLabel("0");
     private final JLabel tariffRevenueValue = new JLabel("0");
-    private final DefaultListModel<String> top3Model = new DefaultListModel<>();
-    private final JList<String> top3List = new JList<>(top3Model);
+    private final JPanel top3Panel = new JPanel();
 
     // ----- таблица -----
     private final SimSaleTableModel tableModel = new SimSaleTableModel();
     private final JTable table = new JTable(tableModel);
 
     // ----- строка статуса и сообщения -----
-    private final JLabel errorLabel  = new JLabel(" ");
+    private final JLabel errorLabel = new JLabel(" ");
     private final JLabel statusLabel = new JLabel(" ");
     private final JLabel uniqueLabel = new JLabel(" ");
+    private final JLabel filterCountLabel = new JLabel("Показано 0 из 0 записей");
 
     private SimShopListener listener;
 
     public SwingSimShopView() {
-        super("SIM-Shop");
+        super("Салон связи - оформление SIM-карт");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         fillCombo(filterTariffCombo);
@@ -78,7 +75,11 @@ public class SwingSimShopView extends JFrame implements SimShopView {
 
         JPanel center = new JPanel(new BorderLayout(8, 8));
         center.add(buildFilterPanel(), BorderLayout.NORTH);
-        center.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        JPanel tableCard = new JPanel(new BorderLayout());
+        tableCard.setBorder(BorderFactory.createTitledBorder("Журнал оформлений (только чтение)"));
+        tableCard.add(new JScrollPane(table), BorderLayout.CENTER);
+        center.add(tableCard, BorderLayout.CENTER);
         root.add(center, BorderLayout.CENTER);
 
         JPanel south = new JPanel(new BorderLayout(0, 6));
@@ -91,28 +92,29 @@ public class SwingSimShopView extends JFrame implements SimShopView {
 
     private JPanel buildFormPanel() {
         JPanel panel = new JPanel(new BorderLayout(0, 6));
-        panel.setBorder(BorderFactory.createTitledBorder("Оформление"));
+        panel.setBorder(BorderFactory.createTitledBorder("Новое оформление"));
 
-        panel.add(labelledRow("ФИО:", fullNameField), BorderLayout.NORTH);
+        JPanel top = new JPanel(new GridLayout(1, 4, 8, 0));
+        top.add(labelledRow("ФИО клиента", fullNameField), BorderLayout.NORTH);
+        top.add(labelledRow("Серия паспорта", seriesField));
+        top.add(labelledRow("Номер паспорта", numberField));
+        top.add(labelledRow("Код подразделения", codeField));
+        panel.add(top, BorderLayout.NORTH);
 
-        JPanel middle = new JPanel(new GridLayout(1, 4, 8, 0));
-        middle.add(labelledRow("Серия:", seriesField));
-        middle.add(labelledRow("Номер:", numberField));
-        middle.add(labelledRow("Код:", codeField));
-        middle.add(labelledRow("Телефон:", phoneField));
-        panel.add(middle, BorderLayout.CENTER);
-
-        JPanel bottom = new JPanel(new BorderLayout(8, 0));
-        bottom.add(labelledRow("Тариф:", formTariffCombo), BorderLayout.WEST);
-
-        errorLabel.setForeground(Color.RED);
-        bottom.add(errorLabel, BorderLayout.CENTER);
+        JPanel bottom = new JPanel(new GridLayout(1, 3, 8, 0));
+        bottom.add(labelledRow("Номер телефона", phoneField));
+        bottom.add(labelledRow("Дата оформления", dateField));
+        bottom.add(labelledRow("Тариф", formTariffCombo), BorderLayout.WEST);
 
         JButton addButton = new JButton("Оформить");
-        addButton.addActionListener(e -> fire(SimShopListener::onAdd));
-        bottom.add(addButton, BorderLayout.EAST);
+        addButton.addActionListener(e -> listener.onAdd());
+        bottom.add(addButton, BorderLayout.CENTER);
+
+        bottom.add(errorLabel, BorderLayout.EAST);
+        errorLabel.setForeground(Color.RED);
 
         panel.add(bottom, BorderLayout.SOUTH);
+
         return panel;
     }
 
@@ -124,13 +126,26 @@ public class SwingSimShopView extends JFrame implements SimShopView {
     }
 
     private JPanel buildFilterPanel() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        panel.setBorder(BorderFactory.createTitledBorder("Фильтр"));
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        panel.setBorder(BorderFactory.createTitledBorder(""));
+
         panel.add(new JLabel("Тариф:"));
         panel.add(filterTariffCombo);
-        panel.add(Box.createHorizontalStrut(16));
+
         panel.add(new JLabel("ФИО содержит:"));
+        filterNameField.setPreferredSize(new Dimension(150, 25));
         panel.add(filterNameField);
+
+        JLabel autoLabel = new JLabel("Пересчёт автоматический");
+        autoLabel.setForeground(Color.GRAY);
+        panel.add(autoLabel);
+
+        filterCountLabel.setBorder(BorderFactory.createEmptyBorder(0, 120, 0, 0));
+        filterCountLabel.setFont(filterCountLabel.getFont().deriveFont(Font.BOLD));
+        panel.add(filterCountLabel);
+
+        filterCountLabel.setFont(filterCountLabel.getFont().deriveFont(Font.BOLD)); // жирный шрифт
+        panel.add(filterCountLabel);
         return panel;
     }
 
@@ -143,44 +158,74 @@ public class SwingSimShopView extends JFrame implements SimShopView {
     }
 
     private JPanel buildPeriodCard() {
-        JPanel card = new JPanel(new BorderLayout(4, 4));
-        card.setBorder(BorderFactory.createTitledBorder("Кол-во за период"));
-        card.add(statPeriodCombo, BorderLayout.NORTH);
-        styleBigNumber(periodCountValue);
+        JPanel card = new JPanel(new BorderLayout());
+        card.setBorder(BorderFactory.createTitledBorder("Оформлено за период"));
+
+        // Сверху: текст и комбо
+        JPanel top = new JPanel(new GridLayout(2, 1));
+        JLabel lbl = new JLabel("Период");
+        lbl.setForeground(Color.GRAY);
+        top.add(lbl);
+        top.add(statPeriodCombo);
+        card.add(top, BorderLayout.NORTH);
+
+        // По центру: цифра
+        periodCountValue.setFont(new Font("Arial", Font.BOLD, 24));
+        periodCountValue.setHorizontalAlignment(SwingConstants.CENTER);
         card.add(periodCountValue, BorderLayout.CENTER);
+
+        // Снизу: серый текст
+        JLabel bottom = new JLabel("номеров за выбранный период", SwingConstants.CENTER);
+        bottom.setForeground(Color.GRAY);
+        card.add(bottom, BorderLayout.SOUTH);
+
         return card;
     }
 
     private JPanel buildTariffCard() {
-        JPanel card = new JPanel(new BorderLayout(4, 4));
+        JPanel card = new JPanel(new BorderLayout());
         card.setBorder(BorderFactory.createTitledBorder("Выручка по тарифу"));
-        card.add(statTariffCombo, BorderLayout.NORTH);
-        styleBigNumber(tariffRevenueValue);
+
+        JPanel top = new JPanel(new GridLayout(2, 1));
+        JLabel lbl = new JLabel("Тариф");
+        lbl.setForeground(Color.GRAY);
+        top.add(lbl);
+        top.add(statTariffCombo);
+        card.add(top, BorderLayout.NORTH);
+
+        tariffRevenueValue.setFont(new Font("Arial", Font.BOLD, 24));
+        tariffRevenueValue.setHorizontalAlignment(SwingConstants.CENTER);
         card.add(tariffRevenueValue, BorderLayout.CENTER);
+
+        JLabel bottom = new JLabel("выручка по выбранному тарифу", SwingConstants.CENTER);
+        bottom.setForeground(Color.GRAY);
+        card.add(bottom, BorderLayout.SOUTH);
+
         return card;
     }
 
     private JPanel buildTop3Card() {
         JPanel card = new JPanel(new BorderLayout(4, 4));
         card.setBorder(BorderFactory.createTitledBorder("ТОП-3 тарифа"));
-        top3List.setFont(top3List.getFont().deriveFont(14f));
-        top3List.setVisibleRowCount(3);
-        card.add(top3List, BorderLayout.CENTER);
+        top3Panel.setLayout(new BoxLayout(top3Panel, BoxLayout.Y_AXIS));
+        top3Panel.setBackground(Color.WHITE);
+        card.add(top3Panel, BorderLayout.CENTER);
         return card;
     }
 
-    private static void styleBigNumber(JLabel label) {
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 24f));
-        label.setHorizontalAlignment(SwingConstants.CENTER);
-    }
-
     private JPanel buildStatusPanel() {
-        JPanel panel = new JPanel(new BorderLayout(8, 0));
+        JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEtchedBorder());
-        statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
-        uniqueLabel.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
-        panel.add(statusLabel, BorderLayout.CENTER);
+
+        statusLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+
+        uniqueLabel.setForeground(Color.GRAY);
+        uniqueLabel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+
+        panel.add(statusLabel, BorderLayout.WEST);
         panel.add(uniqueLabel, BorderLayout.EAST);
+
         return panel;
     }
 
@@ -190,22 +235,32 @@ public class SwingSimShopView extends JFrame implements SimShopView {
     }
 
     private void wireListeners() {
-        filterTariffCombo.addActionListener(e -> fire(SimShopListener::onFilterChanged));
-        filterNameField.getDocument().addDocumentListener(
-                onAnyChange(() -> fire(SimShopListener::onFilterChanged)));
-        statPeriodCombo.addActionListener(e -> fire(SimShopListener::onPeriodChanged));
-        statTariffCombo.addActionListener(e -> fire(SimShopListener::onStatTariffChanged));
-    }
+        filterTariffCombo.addActionListener(e -> listener.onFilterChanged());
 
-    private void fire(java.util.function.Consumer<SimShopListener> action) {
-        if (listener != null) action.accept(listener);
+        filterNameField.getDocument().addDocumentListener(
+                onAnyChange(() -> listener.onFilterChanged())
+        );
+
+        statPeriodCombo.addActionListener(e -> listener.onPeriodChanged());
+        statTariffCombo.addActionListener(e -> listener.onStatTariffChanged());
     }
 
     private static DocumentListener onAnyChange(Runnable r) {
         return new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e)  { r.run(); }
-            @Override public void removeUpdate(DocumentEvent e)  { r.run(); }
-            @Override public void changedUpdate(DocumentEvent e) { r.run(); }
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                r.run();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                r.run();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                r.run();
+            }
         };
     }
 
@@ -213,15 +268,20 @@ public class SwingSimShopView extends JFrame implements SimShopView {
 
     @Override
     public String[] formValues() {
-        Object t = formTariffCombo.getSelectedItem();
-        return new String[] {
+        return new String[]{
                 fullNameField.getText().trim(),
                 seriesField.getText().trim(),
                 numberField.getText().trim(),
                 codeField.getText().trim(),
                 phoneField.getText().trim(),
-                t == null ? "" : t.toString()
+                dateField.getText().trim()
         };
+    }
+
+    @Override
+    public String formTariff() {
+        Object t = formTariffCombo.getSelectedItem();
+        return t == null ? "" : t.toString();
     }
 
     @Override
@@ -255,8 +315,10 @@ public class SwingSimShopView extends JFrame implements SimShopView {
     @Override
     public void showStatus(int shown, int total, int revenue, String average) {
         statusLabel.setText(String.format(
-                "Показано: %d из %d   |   выручка: %d   |   средний чек: %s",
-                shown, total, revenue, average));
+                "Записей: %d   |   Выручка: %d ₽   |   Средний чек: %s ₽",
+                shown, revenue, average));
+
+        filterCountLabel.setText("Показано " + shown + " из " + total + " записей");
     }
 
     @Override
@@ -271,8 +333,28 @@ public class SwingSimShopView extends JFrame implements SimShopView {
 
     @Override
     public void showTop3(List<String> lines) {
-        top3Model.clear();
-        if (lines != null) for (String line : lines) top3Model.addElement(line);
+        top3Panel.removeAll();
+        if (lines != null) {
+            for (String line : lines) {
+                String[] parts = line.split(" — ");
+                String tariff = parts[0];
+                String count = parts.length > 1 ? parts[1] : "";
+
+                JPanel row = new JPanel(new BorderLayout());
+                row.setBackground(Color.WHITE);
+                row.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+
+                JLabel nameLabel = new JLabel(tariff);
+                JLabel countLabel = new JLabel(count);
+                countLabel.setFont(countLabel.getFont().deriveFont(Font.BOLD));
+
+                row.add(nameLabel, BorderLayout.WEST);
+                row.add(countLabel, BorderLayout.EAST);
+                top3Panel.add(row);
+            }
+        }
+        top3Panel.revalidate();
+        top3Panel.repaint();
     }
 
     @Override
@@ -289,48 +371,5 @@ public class SwingSimShopView extends JFrame implements SimShopView {
     public void clearError() {
         errorLabel.setText(" ");
     }
-
-    // ==================== read-only AbstractTableModel ====================
-
-    private static final class SimSaleTableModel extends AbstractTableModel {
-
-        private static final String[] COLUMNS =
-                {"Дата", "ФИО", "Серия", "Номер", "Код", "Телефон", "Тариф", "Цена"};
-        private static final DateTimeFormatter DATE_FMT =
-                DateTimeFormatter.ofPattern("dd.MM.yyyy");
-
-        private List<SimSale> rows = new ArrayList<>();
-
-        void setRows(List<SimSale> rows) {
-            this.rows = rows == null ? new ArrayList<>() : new ArrayList<>(rows);
-            fireTableDataChanged();
-        }
-
-        @Override public int getRowCount()    { return rows.size(); }
-        @Override public int getColumnCount() { return COLUMNS.length; }
-        @Override public String getColumnName(int c) { return COLUMNS[c]; }
-        @Override public Class<?> getColumnClass(int c) {
-            return c == 7 ? Integer.class : Object.class;
-        }
-        @Override public boolean isCellEditable(int r, int c) { return false; }
-
-        @Override
-        public Object getValueAt(int r, int c) {
-            SimSale s = rows.get(r);
-            return switch (c) {
-                case 0 -> {
-                    LocalDate d = s.date();
-                    yield d == null ? "" : d.format(DATE_FMT);
-                }
-                case 1 -> s.fullName();
-                case 2 -> s.passportSeries();
-                case 3 -> s.passportNumber();
-                case 4 -> s.departmentCode();
-                case 5 -> s.phone();
-                case 6 -> s.tariff();
-                case 7 -> s.price();
-                default -> "";
-            };
-        }
-    }
 }
+

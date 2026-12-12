@@ -27,7 +27,6 @@ public class SimShopPresenter implements SimShopListener {
     @Override public void onFilterChanged()     { refresh(); }
     @Override public void onPeriodChanged()     { updateStats(filtered()); }
     @Override public void onStatTariffChanged() { updateStats(filtered()); }
-
     // ==================== внутренняя кухня ====================
 
     private void add() {

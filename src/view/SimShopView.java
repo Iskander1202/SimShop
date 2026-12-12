@@ -11,6 +11,7 @@ public interface SimShopView {
     String filterName();
     String statPeriod();
     String statTariff();
+    String formTariff();
 
     void showTable(List<SimSale> list);
     void showStatus(int shown, int total, int revenue, String average);
