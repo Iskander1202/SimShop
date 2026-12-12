@@ -56,18 +56,17 @@ public class SimShopModel {
                          String phone,
                          String dateText,
                          String tariff) {
-        if (fullName == null || fullName.isBlank()) return "Поле «ФИО»: обязательное";
-        if (series   == null || series.isBlank())   return "Поле «Серия»: обязательное";
-        if (number   == null || number.isBlank())   return "Поле «Номер»: обязательное";
-        if (code     == null || code.isBlank())     return "Поле «Код»: обязательное";
-        if (phone    == null || phone.isBlank())    return "Поле «Телефон»: обязательное";
-        if (tariff   == null || tariff.isBlank())   return "Поле «Тариф»: обязательное";
+        if (fullName == null || fullName.isBlank()) return "Поле «ФИО клиента»: обязательное";
+        if (series   == null || series.isBlank())   return "Поле «Серия паспорта»: обязательное";
+        if (number   == null || number.isBlank())   return "Поле «Номер паспорта»: обязательное";
+        if (code     == null || code.isBlank())     return "Поле «Код подразделения»: обязательное";
+        if (phone    == null || phone.isBlank())    return "Поле «Номер телефона»: обязательное";
 
         LocalDate date;
         try {
             date = LocalDate.parse(dateText);
         } catch (Exception e) {
-            return "Поле «Дата»: неверный формат";
+            return "Поле «Дата оформления»: неверный формат";
         }
 
         sales.add(new SimSale(
