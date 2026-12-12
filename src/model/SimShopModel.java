@@ -1,6 +1,7 @@
 package model;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -144,15 +145,19 @@ public class SimShopModel {
     // ==================== сид-данные ====================
 
     private void seed() {
-        LocalDate today = LocalDate.now();
-        sales.add(new SimSale(today,                "Иванов Иван Иванович", "1234", "567890", "123-456", "+7 900 111-22-33", "Безлим",   1200));
-        sales.add(new SimSale(today.minusDays(1),   "Принцесса Диана",          "4321", "098765", "654-321", "+7 900 222-33-44", "Смарт",     750));
-        sales.add(new SimSale(today.minusDays(3),   "Сидоров Сидор",        "1111", "222333", "777-888", "+7 900 333-44-55", "Мини",      450));
-        sales.add(new SimSale(today.minusDays(5),   "Елизавета Вторая", "1234", "567890", "123-456", "+7 900 111-22-33", "Максимум", 2000));
-        sales.add(new SimSale(today.minusDays(10),  "Теренс Тао",       "5555", "666777", "111-222", "+7 900 444-55-66", "Смарт",     750));
-        sales.add(new SimSale(today.minusDays(40),  "Рамешбабу Праггнанадхаа",         "9999", "888777", "333-444", "+7 900 555-66-77", "Безлим",   1200));
-        sales.add(new SimSale(today.minusDays(200), "Дубов Даниил",        "8021", "666666", "555-666", "+7 900 666-77-88", "Смарт",      750));
-        sales.add(new SimSale(today.minusDays(300), "Лионель Месси",        "8040", "005506", "555-626", "+7 909 216-37-88", "Безлим",      1200));
-        sales.add(new SimSale(today.minusDays(301), "X AE A-Xii",        "8011", "020202", "125-166", "+7 902 316-41-28", "Мини",      450));
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd.MM.uuuu");
+
+        sales.add(new SimSale(LocalDate.parse("03.12.2026", fmt), "Анна Смирнова", "4512", "123456", "450-001", "+79121234567", "Безлим", 900));
+        sales.add(new SimSale(LocalDate.parse("03.12.2026", fmt), "Иван Петров", "4512", "234567", "450-002", "+79121234568", "Старт", 300));
+        sales.add(new SimSale(LocalDate.parse("03.12.2026", fmt), "Ольга Иванова", "4513", "345678", "450-003", "+79031112233", "Оптимум", 500));
+        sales.add(new SimSale(LocalDate.parse("01.12.2026", fmt), "Пётр Соколов", "4513", "456789", "450-004", "+79031112234", "Премиум", 1500));
+        sales.add(new SimSale(LocalDate.parse("28.11.2026", fmt), "Мария Лебедева", "4514", "567890", "450-005", "+79129998877", "Безлим", 900));
+        sales.add(new SimSale(LocalDate.parse("27.11.2026", fmt), "Дмитрий Ким", "4514", "678901", "450-006", "+79035556677", "Старт", 300));
+        sales.add(new SimSale(LocalDate.parse("20.11.2026", fmt), "Сергей Волков", "4515", "789012", "450-007", "+79261112233", "Оптимум", 500));
+        sales.add(new SimSale(LocalDate.parse("15.10.2026", fmt), "Елена Морозова", "4515", "890123", "450-008", "+79261112234", "Безлим", 900));
+        sales.add(new SimSale(LocalDate.parse("05.03.2026", fmt), "Анна Смирнова", "4512", "123456", "450-001", "+79121234569", "Премиум", 1500));
+        sales.add(new SimSale(LocalDate.parse("12.12.2025", fmt), "Иван Петров", "4512", "234567", "450-002", "+79121234570", "Старт", 300));
+        sales.add(new SimSale(LocalDate.parse("02.12.2026", fmt), "Артём Новиков", "4516", "901234", "450-009", "+79811112233", "Оптимум", 500));
+        sales.add(new SimSale(LocalDate.parse("03.12.2026", fmt), "Артём Новиков", "4516", "901234", "450-009", "+79811112234", "Безлим", 900));
     }
 }

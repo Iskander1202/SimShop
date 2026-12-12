@@ -5,7 +5,6 @@ import model.SimShopModel;
 import view.SimShopListener;
 import view.SimShopView;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public class SimShopPresenter implements SimShopListener {
@@ -33,9 +32,7 @@ public class SimShopPresenter implements SimShopListener {
         view.clearError();
         String[] v = view.formValues();
         String error = model.tryAdd(
-                v[0], v[1], v[2], v[3], v[4],
-                LocalDate.now().toString(),
-                v[5]);
+                v[0], v[1], v[2], v[3], v[4], v[5], view.formTariff());
         if (error != null) { view.showError(error); return; }
         refresh();
     }
