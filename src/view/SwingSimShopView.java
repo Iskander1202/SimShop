@@ -95,7 +95,7 @@ public class SwingSimShopView extends JFrame implements SimShopView {
         panel.setBorder(BorderFactory.createTitledBorder("Новое оформление"));
 
         JPanel top = new JPanel(new GridLayout(1, 4, 8, 0));
-        top.add(labelledRow("ФИО клиента", fullNameField), BorderLayout.NORTH);
+        top.add(labelledRow("ФИО клиента", fullNameField));
         top.add(labelledRow("Серия паспорта", seriesField));
         top.add(labelledRow("Номер паспорта", numberField));
         top.add(labelledRow("Код подразделения", codeField));
@@ -104,7 +104,7 @@ public class SwingSimShopView extends JFrame implements SimShopView {
         JPanel bottom = new JPanel(new GridLayout(1, 3, 8, 0));
         bottom.add(labelledRow("Номер телефона", phoneField));
         bottom.add(labelledRow("Дата оформления", dateField));
-        bottom.add(labelledRow("Тариф", formTariffCombo), BorderLayout.WEST);
+        bottom.add(labelledRow("Тариф", formTariffCombo));
 
         JButton addButton = new JButton("Оформить");
         addButton.addActionListener(e -> listener.onAdd());
@@ -336,20 +336,14 @@ public class SwingSimShopView extends JFrame implements SimShopView {
         top3Panel.removeAll();
         if (lines != null) {
             for (String line : lines) {
-                String[] parts = line.split(" — ");
-                String tariff = parts[0];
-                String count = parts.length > 1 ? parts[1] : "";
-
                 JPanel row = new JPanel(new BorderLayout());
                 row.setBackground(Color.WHITE);
                 row.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
 
-                JLabel nameLabel = new JLabel(tariff);
-                JLabel countLabel = new JLabel(count);
-                countLabel.setFont(countLabel.getFont().deriveFont(Font.BOLD));
+                JLabel nameLabel = new JLabel(line);
+                nameLabel.setFont(nameLabel.getFont().deriveFont(Font.BOLD));
 
                 row.add(nameLabel, BorderLayout.WEST);
-                row.add(countLabel, BorderLayout.EAST);
                 top3Panel.add(row);
             }
         }

@@ -4,7 +4,6 @@ import model.SimSale;
 import model.SimShopModel;
 import view.SimShopListener;
 import view.SimShopView;
-
 import java.util.List;
 
 public class SimShopPresenter implements SimShopListener {
